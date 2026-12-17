@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Você ganhou um presente</title>
+<meta name="claude:search" content="Caixa de presente surpresa. Ao tocar, aparecem um carregamento, um alerta animado e uma tela preta.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:system-ui,sans-serif;background:#4b1d6b;color:#fff;text-align:center;overflow:hidden}
+section{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:calc(24px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}
+section.on{display:flex}
+h1{font-size:clamp(1.8rem,8vw,3rem)}
+#box{background:none;border:0;cursor:pointer;width:200px;height:200px;position:relative;animation:pulo 1.6s infinite}
+.corpo,.tampa{position:absolute;background:linear-gradient(90deg,#ff4f81 42%,#ffd54a 42% 58%,#ff4f81 58%);border-radius:8px}
+.corpo{left:20px;right:20px;bottom:0;height:120px}
+.tampa{left:8px;right:8px;top:42px;height:40px;box-shadow:0 6px 10px #0004}
+.laco{position:absolute;top:8px;width:50px;height:36px;border:10px solid #ffd54a;border-radius:50%}
+.laco.e{left:50px;transform:rotate(25deg)}.laco.d{right:50px;transform:rotate(-25deg)}
+@keyframes pulo{0%,70%,100%{transform:none}78%{transform:rotate(-6deg) translateY(-12px)}86%{transform:rotate(6deg)}}
+#golpe{animation:pisca .8s steps(1) infinite;font-family:ui-monospace,monospace}
+@keyframes pisca{0%{background:#c40000}50%{background:#180000}}
+ul{list-style:none;width:min(100%,360px);text-align:left;background:#000c;padding:16px;border-radius:8px;min-height:250px}
+li{padding:5px 0;color:#7dff8a}
+#preto{background:#000}
+.barra{width:min(100%,300px);height:14px;background:#fff3;border-radius:9px;overflow:hidden}
+.barra span{display:block;height:100%;width:0;background:#ffd54a}
+#carregando.on .barra span{animation:enche 3.5s ease-in-out forwards}
+@keyframes enche{40%{width:55%}65%{width:62%}100%{width:100%}}
+@media(prefers-reduced-motion:reduce){#box,#golpe{animation:none}#golpe{background:#c40000}}
+</style>
+</head>
+<body>
+<section id="presente" class="on">
+  <h1>Você ganhou um presente!</h1>
+  <button id="box" aria-label="Abrir presente"><span class="laco e"></span><span class="laco d"></span><span class="tampa"></span><span class="corpo"></span></button>
+  <p>Toque na caixa para abrir 🎁</p>
+</section>
+<section id="carregando">
+  <h1>Preparando seu presente… 🎁</h1>
+  <div class="barra"><span></span></div>
+  <p>Aguarde um instante</p>
+</section>
+<section id="golpe" role="alert">
+  <h1>⚠️ VOCÊ TOMOU UM GOLPE ⚠️</h1>
+  <p id="status">Clonando seu aparelho…</p>
+  <ul id="lista"></ul>
+</section>
+<section id="preto"></section>
+<script>
+const itens=["Contatos","Fotos e vídeos","Conversas do WhatsApp","Senhas salvas","Aplicativos de banco","Redes sociais","Localização"];
+const $=id=>document.getElementById(id);
+const tela=id=>document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));
+const golpe=()=>{
+  tela("golpe");
+  navigator.vibrate&&navigator.vibrate([300,150,300,150,600]);
+  itens.forEach((t,i)=>setTimeout(()=>{
+    const li=document.createElement("li");
+    li.textContent="✔ "+t+" — clonado";
+    $("lista").appendChild(li);
+  },900*(i+1)));
+  setTimeout(()=>$("status").textContent="Clonagem concluída.",900*itens.length+500);
+  setTimeout(()=>{
+    tela("preto");
+  },900*itens.length+2500);
+};
+$("box").onclick=()=>{
+  tela("carregando");
+  setTimeout(golpe,3800);
+};
+</script>
+</body>
+</html>
